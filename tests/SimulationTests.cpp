@@ -224,8 +224,14 @@ void stopTimingAndReversal() {
 	elevator.assignPassenger(first);
 	elevator.assignPassenger(next);
 	elevator.assignPassenger(opposite);
+	assert(elevator.getAssignedPassengerCount() == 3);
+	assert(&elevator.getAssignedPassenger(1) == &next);
+	assert(elevator.getCurrentPassengerCount() == 0);
 	for (unsigned int time = 0; time <= 4; ++time)
 		elevator.update(time);
+	assert(elevator.getAssignedPassengerCount() == 2);
+	assert(elevator.getCurrentPassengerCount() == 1);
+	assert(&elevator.getCurrentPassenger(0) == &first);
 	assert(elevator.getCurrentFloor() == 2 && !elevator.isStopped());
 	for (unsigned int time = 5; time <= 10; ++time)
 		elevator.update(time);

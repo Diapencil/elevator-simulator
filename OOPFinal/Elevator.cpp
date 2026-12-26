@@ -15,7 +15,7 @@ void Elevator::update(unsigned int currentTime) {
 	switch (currentState) {
 	case ElevatorState::MovingUp:
 	case ElevatorState::MovingDown:
-		if (!departAfterStop && nextFloors.contains(currentFloor))
+		if (!mustDepart && nextFloors.contains(currentFloor))
 			prepareStop();
 		if (isStopped())
 			processStop(currentTime);
@@ -49,7 +49,7 @@ void Elevator::moveCurrentFloor() {
 
 	currentFloor += getDirection();
 	moveDistance++;
-	departAfterStop = false;
+	mustDepart = false;
 
 	if (nextFloors.contains(currentFloor))
 		prepareStop();
@@ -94,6 +94,18 @@ int Elevator::getCapacity() const { return capacity; }
 
 int Elevator::getMoveDistance() const { return moveDistance; }
 
+std::size_t Elevator::getCurrentPassengerCount() const { return currentPassengers.size(); }
+
+const Passenger& Elevator::getCurrentPassenger(std::size_t index) const {
+	return *currentPassengers.at(index);
+}
+
+std::size_t Elevator::getAssignedPassengerCount() const { return assignedPassengers.size(); }
+
+const Passenger& Elevator::getAssignedPassenger(std::size_t index) const {
+	return *assignedPassengers.at(index);
+}
+
 void Elevator::setState(ElevatorState state) { currentState = state; }
 
 bool Elevator::isStopped() const {
@@ -126,7 +138,7 @@ std::optional<unsigned int> Elevator::estimateWaitingTime(const Passenger& passe
 	Elevator forecast(currentFloor, capacity);
 	forecast.currentState = currentState;
 	forecast.stoppedSeconds = stoppedSeconds;
-	forecast.departAfterStop = departAfterStop;
+	forecast.mustDepart = mustDepart;
 	forecast.nextFloors = nextFloors;
 
 	// The same passenger can appear in both a stop queue and a passenger list.
@@ -218,7 +230,7 @@ void Elevator::processStop(unsigned int currentTime) {
 		const int stopDirection = getDirection();
 		refreshNextFloors();
 		updateDirection();
-		departAfterStop = true;
+		mustDepart = true;
 
 		// A reversal can serve the other direction at this floor before moving away.
 		// A full car must leave first so a reassigned passenger cannot reopen the stop.

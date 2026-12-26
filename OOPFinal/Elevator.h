@@ -2,7 +2,7 @@
 #include <vector>
 #include <deque>
 #include <optional>
-#include <ranges>
+#include <cstddef>
 #include <set>
 #include "Passenger.h"
 
@@ -28,7 +28,7 @@ private:
 	int stoppedSeconds;
 	int moveDistance;
 	int capacity;
-	bool departAfterStop = false;
+	bool mustDepart = false;
 
 	void moveCurrentFloor();
 	void addNextFloors(int newFloor);
@@ -57,16 +57,10 @@ public:
 	ElevatorState getState() const;
 	int getCapacity() const;
 	int getMoveDistance() const;
-	auto getCurrentPassengers() const {
-		return currentPassengers | std::views::transform([](const Passenger* passenger) -> const Passenger& {
-			return *passenger;
-		});
-	}
-	auto getAssignedPassengers() const {
-		return assignedPassengers | std::views::transform([](const Passenger* passenger) -> const Passenger& {
-			return *passenger;
-		});
-	}
+	std::size_t getCurrentPassengerCount() const;
+	const Passenger& getCurrentPassenger(std::size_t index) const;
+	std::size_t getAssignedPassengerCount() const;
+	const Passenger& getAssignedPassenger(std::size_t index) const;
 	bool isStopped() const;
 	bool canBoard() const;
 };

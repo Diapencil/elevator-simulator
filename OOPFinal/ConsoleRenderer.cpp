@@ -132,8 +132,10 @@ std::string ConsoleRenderer::makeFrame(const Simulation& simulation, int columns
 	std::map<int, std::vector<std::size_t>, std::greater<>> activeFloors;
 	for (std::size_t index = 0; index < elevators.size(); ++index) {
 		names.push_back('E' + std::to_string(index + 1));
-		activeFloors[elevators[index].getCurrentFloor()].push_back(index);
-		for (const Passenger& passenger : elevators[index].getAssignedPassengers()) {
+		const Elevator& elevator = elevators[index];
+		activeFloors[elevator.getCurrentFloor()].push_back(index);
+		for (std::size_t i = 0; i < elevator.getAssignedPassengerCount(); ++i) {
+			const Passenger& passenger = elevator.getAssignedPassenger(i);
 			activeFloors.try_emplace(passenger.getInitialPos());
 			waiting[passenger.getInitialPos()].push_back(waitingLabel(passenger, names.back(), mode));
 		}
@@ -225,8 +227,8 @@ std::string ConsoleRenderer::makeFrame(const Simulation& simulation, int columns
 	for (std::size_t index = firstCar; index < lastCar; ++index) {
 		const Elevator& elevator = elevators[index];
 		std::vector<std::string> labels;
-		for (const Passenger& passenger : elevator.getCurrentPassengers())
-			labels.push_back(onboardLabel(passenger, mode));
+		for (std::size_t i = 0; i < elevator.getCurrentPassengerCount(); ++i)
+			labels.push_back(onboardLabel(elevator.getCurrentPassenger(i), mode));
 		frame << "ONBOARD " << names[index] << ' ' << labels.size() << '/' << elevator.getCapacity();
 		if (onboardPages > 1)
 			frame << " (" << onboardPage + 1 << '/' << onboardPages << ')';
