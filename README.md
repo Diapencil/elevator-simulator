@@ -213,14 +213,22 @@ L 25 6 2
 
 ## 실행 방법
 
-### 개발 환경
+### 실행 파일 다운로드
+
+[Windows x64 실행 파일 다운로드](https://github.com/Diapencil/elevator-simulator/releases/latest)
+
+다운로드한 ElevatorControlSimulator.exe를 실행합니다.
+
+### 소스 코드 빌드 및 실행
+
+#### 개발 환경
 
 - Windows
 - Visual Studio (C++를 사용한 데스크톱 개발 워크로드)
 - C++20
 - MSVC v145
 
-### 빌드 및 실행
+#### 빌드 방법
 
 1. 저장소를 복제합니다.
 
